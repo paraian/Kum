@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>K-UM</title>
+<meta name="claude:search" content="Aplicație de test pentru K-UM (Kripto Unitate de Muncă), unde 1 K-UM este o oră de muncă recunoscută. Doi oameni aflați față în față fac contracte de muncă sau de consum prin coduri QR semnate, fără server. Se folosește pe telefon și seamănă cu un carnet de contracte. Alte nume: monedă de muncă, jurnal de contracte.">
+<style>
+:root{--bg:#eef1f4;--fg:#141a20;--cd:#fff;--bd:#d0d8df;--mu:#566270;--in:#fff;--ok:#1f6f4a;--al:#2456a6;--dg:#a33a3a;--gh:#e1e7ec;--gt:#141a20;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11161b;--fg:#eef1f4;--cd:#1a2129;--bd:#2c3742;--mu:#a9b5bf;--in:#0d1217;--gh:#2c3742;--gt:#eef1f4}}
+:root[data-theme="dark"]{--bg:#11161b;--fg:#eef1f4;--cd:#1a2129;--bd:#2c3742;--mu:#a9b5bf;--in:#0d1217;--gh:#2c3742;--gt:#eef1f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:14px 14px 48px}
+h1{font-size:28px;margin:6px 0 0}h2{font-size:18px;margin:0 0 6px}
+.mu{color:var(--mu);font-size:14px}
+.cd{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-top:12px}
+label{display:block;font-size:14px;color:var(--mu);margin:10px 0 4px}
+input,textarea{width:100%;font-size:17px;padding:12px;border-radius:8px;border:1px solid var(--bd);background:var(--in);color:var(--fg)}
+textarea{min-height:70px;word-break:break-all}
+button{width:100%;font-size:17px;font-weight:700;padding:14px;margin-top:10px;border:0;border-radius:8px;background:var(--ok);color:#fff}
+button.al{background:var(--al)}button.dg{background:var(--dg)}button.gh{background:var(--gh);color:var(--gt)}
+button.sm{width:auto;font-size:14px;padding:10px 14px;margin:8px 8px 0 0}
+.bal{font-size:38px;font-weight:800}
+.ct{border-top:1px solid var(--bd);padding:10px 0}
+.tg{font-size:12px;font-weight:700;border-radius:12px;padding:2px 8px;margin-left:6px;color:#fff;background:var(--mu)}
+.tg.k{background:var(--ok)}.tg.b{background:var(--dg)}
+#cb,#sw,#vw{display:none}
+#cb{background:var(--cd);border:2px solid var(--ok);border-radius:12px;padding:14px;margin-top:12px;text-align:center}
+.code{word-break:break-all;font:12px ui-monospace,Menlo,monospace;text-align:left;margin-top:8px}
+#v{width:100%;border-radius:8px}
+#msg{margin-top:12px;min-height:20px}#msg.e{color:var(--dg)}#msg.g{color:var(--ok)}
+</style>
+</head>
+<body>
+<main>
+<h1>K-UM</h1>
+<div class="mu">1 K-UM = o oră de muncă recunoscută</div>
+<div class="cd" id="sw" style="border-color:var(--dg)">Browserul nu păstrează datele. Ele rămân doar cât timp pagina e deschisă.</div>
+
+<div class="cd">
+<h2>Cum funcționează</h2>
+<div class="mu">Munca: prestatorul face contractul, beneficiarul îl scanează și confirmă, iar prestatorului i se creează K-UM.<br>Consumul: consumatorul confirmă primirea, K-UM-ul lui se stinge și prestatorului i se creează K-UM nou.<br>Totul se face față în față, prin două scanări QR, fără internet. Pe iPhone: adaugă pagina pe ecranul principal și lucrează doar de acolo.</div>
+</div>
+
+<div class="cd">
+<h2>Eu</h2>
+<div class="mu" id="who"></div>
+<label for="nm">Numele tău</label><input id="nm" autocomplete="off">
+<button id="sn">Salvează numele</button>
+<div class="mu" style="margin-top:14px">Sold</div><div class="bal"><span id="bal">0</span> K-UM</div>
+</div>
+
+<div class="cd">
+<h2>Contract de muncă</h2>
+<div class="mu">Tu ești prestatorul.</div>
+<label for="wD">Munca prestată</label><input id="wD" autocomplete="off">
+<label for="wA">Ore convenite</label><input id="wA" type="number" min="0" step="0.25" inputmode="decimal">
+<button id="cw">Creează contractul</button>
+</div>
+
+<div class="cd">
+<h2>Contract de consum</h2>
+<div class="mu">Tu ești prestatorul bunului sau al serviciului.</div>
+<label for="sD">Bunul sau serviciul</label><input id="sD" autocomplete="off">
+<label for="sA">Preț în K-UM</label><input id="sA" type="number" min="0" step="0.25" inputmode="decimal">
+<button id="cs">Creează contractul</button>
+</div>
+
+<div class="cd">
+<h2>Scanează un cod</h2>
+<button class="al" id="sc">Pornește camera</button>
+<div id="vw"><video id="v" playsinline muted></video><button class="gh" id="sp">Oprește camera</button></div>
+<label for="ph">Sau fotografiază codul</label><input id="ph" type="file" accept="image/*" capture="environment">
+<label for="ic">Sau lipește codul</label><textarea id="ic" placeholder="KUM2...."></textarea>
+<button class="gh" id="im">Importă codul</button>
+</div>
+
+<div id="cb"></div>
+<div id="msg"></div>
+
+<div class="cd"><h2>Contractele mele</h2><div id="cl"></div><div class="mu" id="rp"></div></div>
+
+<div class="cd">
+<h2>Răspândire</h2>
+<div class="mu" id="by"></div>
+<label for="lk">Linkul aplicației</label><input id="lk" autocomplete="off">
+<button class="al" id="iv">Arată QR de invitație</button>
+<button class="gh" id="rt">Arată raportul meu</button>
+<div class="mu" id="nt" style="margin-top:10px"></div>
+</div>
+
+<div class="cd">
+<h2>Copie de rezervă</h2>
+<div class="mu">Codul conține cheia ta secretă. Păstrează-l privat, în Notițe.</div>
+<button class="gh" id="ex">Exportă datele</button>
+<textarea id="bk" placeholder="Cod de rezervă"></textarea>
+<button class="gh" id="ib">Importă datele (înlocuiește tot)</button>
+<button class="dg" id="rs">Șterge tot de pe acest telefon</button>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),E=new TextEncoder(),D=new TextDecoder();
+const b64=u=>{let s="";u.forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const ub=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const r2=x=>Math.round((+x+Number.EPSILON)*100)/100,fmt=n=>String(r2(n)).replace(".",",");
+const ALG={name:"ECDSA",namedCurve:"P-256"},SIG={name:"ECDSA",hash:"SHA-256"},KEY="kum-v2";
+let S=null,priv=null,mem=null,okS=true,stream=null,raf=0,pend="";
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){okS=false}return mem}
+function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){okS=false}$("sw").style.display=okS?"none":"block"}
+async function fp(p){return b64(new Uint8Array(await crypto.subtle.digest("SHA-256",p))).slice(0,8)}
+function rid(){const a=new Uint8Array(5);crypto.getRandomValues(a);return b64(a)}
+async function setup(){
+ if(!S){const k=await crypto.subtle.generateKey(ALG,true,["sign","verify"]);
+  const pub=new Uint8Array(await crypto.subtle.exportKey("raw",k.publicKey));
+  S={pub:b64(pub),jwk:await crypto.subtle.exportKey("jwk",k.privateKey),id:await fp(pub),name:"",bal:0,seq:0,cs:[],net:{},by:"",link:""};}
+ priv=await crypto.subtle.importKey("jwk",S.jwk,ALG,false,["sign"]);
+}
+async function mk(p){const body=b64(E.encode(JSON.stringify(p)));
+ const sg=new Uint8Array(await crypto.subtle.sign(SIG,priv,E.encode(body)));return"KUM2."+S.pub+"."+body+"."+b64(sg)}
+async function chk(code){const m=String(code).trim().split(".");
+ if(m.length!==4||m[0]!=="KUM2")throw new Error("Cod nerecunoscut. Verifică dacă e întreg.");
+ let pub,p;try{pub=ub(m[1]);const k=await crypto.subtle.importKey("raw",pub,ALG,false,["verify"]);
+  if(!await crypto.subtle.verify(SIG,k,ub(m[3]),E.encode(m[2])))throw 0;p=JSON.parse(D.decode(ub(m[2])))}
+ catch(e){throw new Error("Semnătură invalidă: codul e greșit sau falsificat.")}
+ return{id:await fp(pub),p}}
+const find=id=>S.cs.find(c=>c.id===id);
+function qrSvg(t){const q=qrcode(0,"L");q.addData(t);q.make();const n=q.getModuleCount();let d="";
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+="M"+(c+2)+" "+(r+2)+"h1v1h-1z";
+ return'<svg viewBox="0 0 '+(n+4)+" "+(n+4)+'" style="width:100%;max-width:340px;background:#fff" shape-rendering="crispEdges"><path d="'+d+'"/></svg>'}
+function msg(t,g){const m=$("msg");m.textContent=t||"";m.className=g?"g":"e"}
+function show(t,code,noqr){let q="";if(!noqr){try{q=qrSvg(code)}catch(e){q='<div class="mu">Codul e prea lung pentru QR. Folosește copierea.</div>'}}
+ $("cb").innerHTML="<b>"+esc(t)+"</b><div>"+q+'</div><details><summary class="mu">Arată codul text</summary><div class="code">'+esc(code)+'</div></details><button class="sm gh" id="cp">Copiază codul</button><button class="sm gh" id="cx">Închide</button>';
+ $("cb").style.display="block";
+ $("cp").onclick=()=>{try{navigator.clipboard.writeText(code).then(()=>msg("Cod copiat.",1),()=>msg("Ține apăsat pe cod ca să-l copiezi.",0))}catch(e){msg("Ține apăsat pe cod ca să-l copiezi.",0)}};
+ $("cx").onclick=()=>{$("cb").style.display="none"};$("cb").scrollIntoView({behavior:"smooth",block:"center"})}
+async function run(fn){try{msg("");const m=await fn();if(m)msg(m,1)}catch(e){msg(e.message,0)}save();render()}
+function needName(){if(!S.name)throw new Error("Scrie și salvează întâi numele tău.")}
+async function create(k){needName();const l=k.toLowerCase(),d=$(l+"D").value.trim(),a=r2($(l+"A").value);
+ if(!d)throw new Error("Scrie ce muncă sau ce bun e în contract.");if(!(a>0))throw new Error("Valoarea trebuie să fie mai mare ca zero.");
+ const c={id:rid(),kind:k,desc:d,amt:a,role:"p",st:"w",pid:S.id,pn:S.name,cn:"",t:Date.now(),note:"",code:""};
+ c.code=await mk([k,c.id,S.name,d,a]);S.cs.unshift(c);$(l+"D").value="";$(l+"A").value="";
+ show("Contract creat. Celălalt îl scanează.",c.code);return"Contract creat. După ce confirmă, îți arată codul de confirmare."}
+async function imp(code){needName();const{id,p}=await chk(code),t=p[0];
+ if(t==="W"||t==="S"){if(id===S.id)throw new Error("Acesta e contractul tău.");if(find(p[1]))throw new Error("Contract deja importat.");
+  S.cs.unshift({id:p[1],kind:t,desc:p[3],amt:r2(p[4]),role:"o",st:"c",pid:id,pn:p[2],t:Date.now(),note:"",code:""});
+  return t==="W"?"Contract de muncă primit. Confirmă dacă munca a fost prestată.":"Contract de consum primit. Confirmă dacă ai primit bunul."}
+ if(t==="C"||t==="R"){const c=find(p[1]);if(!c||c.role!=="p"||p[2]!==S.id)throw new Error("Codul nu corespunde unui contract creat de tine.");
+  if(c.st==="k")throw new Error("Contractul e deja confirmat.");
+  if(t==="C"){if(c.st==="b")throw new Error("Contractul e marcat blocat.");if(r2(p[4])!==c.amt)throw new Error("Suma nu corespunde contractului.");
+   c.st="k";c.cn=p[3];c.rcpt=String(code).trim();S.bal=r2(S.bal+c.amt);return"Confirmat. Ți s-au creat "+fmt(c.amt)+" K-UM."}
+  c.st="b";c.cn=p[3];c.note=p[4]||"";return"Refuz importat. Contractul rămâne blocat și vizibil."}
+ if(t==="N"){S.net[id]={n:p[1],by:p[2],t:Date.now()};return"Raport adăugat: "+p[1]+"."}
+ throw new Error("Tip de cod necunoscut.")}
+async function conf(id){const c=find(id);if(!c||c.role!=="o"||c.st!=="c")throw new Error("Contract indisponibil.");
+ if(c.kind==="S"&&S.bal<c.amt)throw new Error("Sold insuficient: ai "+fmt(S.bal)+" K-UM.");
+ const code=await mk(["C",c.id,c.pid,S.name,c.amt,S.seq+1]);S.seq++;if(c.kind==="S")S.bal=r2(S.bal-c.amt);
+ c.st="k";c.code=code;show("Confirmat. Prestatorul scanează acest cod.",code);return"Ai confirmat."}
+async function refuse(id){const c=find(id),n=(document.querySelector('input[data-r="'+id+'"]')||{value:""}).value.trim();
+ if(!c||c.role!=="o"||c.st!=="c")throw new Error("Contract indisponibil.");
+ const code=await mk(["R",c.id,c.pid,S.name,n]);c.st="b";c.note=n;c.code=code;show("Refuz. Prestatorul scanează acest cod.",code);return"Ai refuzat. Contractul rămâne vizibil."}
+function stopCam(){cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$("vw").style.display="none"}
+async function startCam(){
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})}
+ catch(e){msg("Camera nu pornește aici. Folosește fotografia sau lipește codul.",0);return}
+ const v=$("v");v.srcObject=stream;await v.play();$("vw").style.display="block";
+ const cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true});
+ const tick=()=>{if(!stream)return;if(v.videoWidth){cv.width=v.videoWidth;cv.height=v.videoHeight;cx.drawImage(v,0,0);
+  const im=cx.getImageData(0,0,cv.width,cv.height),r=jsQR(im.data,im.width,im.height);
+  if(r&&r.data.indexOf("KUM2.")===0){stopCam();run(()=>imp(r.data));return}}raf=requestAnimationFrame(tick)};tick()}
+function photo(f){const img=new Image();img.onload=()=>{const cv=document.createElement("canvas"),k=Math.min(1,1600/Math.max(img.width,img.height));
+ cv.width=img.width*k;cv.height=img.height*k;const cx=cv.getContext("2d");cx.drawImage(img,0,0,cv.width,cv.height);
+ const im=cx.getImageData(0,0,cv.width,cv.height),r=jsQR(im.data,im.width,im.height);
+ if(r&&r.data.indexOf("KUM2.")===0)run(()=>imp(r.data));else msg("Nu am găsit un cod în poză. Încearcă din nou, mai de aproape.",0)};
+ img.src=URL.createObjectURL(f)}
+function twice(id,label,fn){const b=$(id);b.onclick=()=>{if(pend!==id){pend=id;b.dataset.l=b.textContent;b.textContent="Apasă încă o dată: "+label;return}
+ pend="";b.textContent=b.dataset.l;run(fn)}}
+function nameOf(id){if(id===S.id)return S.name||id;return S.net[id]?S.net[id].n:id}
+function render(){
+ $("who").innerHTML="Nume: <b>"+esc(S.name||"(nesetat)")+"</b> · ID: <b>"+esc(S.id)+"</b>";
+ if(document.activeElement!==$("nm"))$("nm").value=S.name;
+ if(document.activeElement!==$("lk"))$("lk").value=S.link||location.href.split("#")[0];
+ $("bal").textContent=fmt(S.bal);
+ let h="";S.cs.forEach(c=>{const o=c.role==="p"?(c.cn||"celălalt"):c.pn,
+  tg=c.st==="k"?'<span class="tg k">confirmat</span>':c.st==="b"?'<span class="tg b">blocat</span>':c.st==="c"?'<span class="tg">de confirmat de tine</span>':'<span class="tg">așteaptă</span>';
+  h+='<div class="ct"><b>'+(c.kind==="W"?"Muncă":"Consum")+": "+esc(c.desc)+"</b>"+tg+'<div class="mu">'+fmt(c.amt)+" K-UM · "+(c.role==="p"?"prestator":c.kind==="W"?"beneficiar":"consumator")+" · cu "+esc(o)+" · "+new Date(c.t).toLocaleDateString("ro-RO")+(c.note?" · motiv: "+esc(c.note):"")+"</div>";
+  if(c.st==="c")h+='<input data-r="'+c.id+'" placeholder="Motiv, dacă refuzi (opțional)"><button class="sm" data-a="conf" data-i="'+c.id+'">Confirm</button><button class="sm dg" data-a="ref" data-i="'+c.id+'">Refuz</button>';
+  if(c.st==="w")h+='<button class="sm gh" data-a="sh" data-i="'+c.id+'">Arată codul</button><button class="sm dg" data-a="bl" data-i="'+c.id+'">Marchează blocat</button>';
+  if(c.st!=="w"&&c.role==="o"&&c.code)h+='<button class="sm gh" data-a="sh" data-i="'+c.id+'">Arată codul meu</button>';
+  h+="</div>"});
+ $("cl").innerHTML=h||'<div class="mu">Niciun contract încă.</div>';
+ const k=S.cs.filter(c=>c.st==="k").length,b=S.cs.filter(c=>c.st==="b").length;
+ $("rp").textContent="Confirmate: "+k+" · Blocate: "+b+" · În așteptare: "+(S.cs.length-k-b);
+ $("by").textContent=S.by?"Invitat de: "+nameOf(S.by):"Nu ai venit printr-o invitație.";
+ const ids=Object.keys(S.net);$("nt").innerHTML=ids.length?"Rețea cunoscută:<br>"+ids.map(i=>esc(S.net[i].n)+(S.net[i].by?" ← invitat de "+esc(nameOf(S.net[i].by)):"")).join("<br>"):"Niciun raport primit încă.";
+ save()}
+$("sn").onclick=()=>run(async()=>{const n=$("nm").value.trim();if(!n)throw new Error("Scrie numele tău.");S.name=n;return"Nume salvat."});
+$("cw").onclick=()=>run(()=>create("W"));$("cs").onclick=()=>run(()=>create("S"));
+$("sc").onclick=startCam;$("sp").onclick=stopCam;
+$("ph").onchange=e=>{if(e.target.files[0])photo(e.target.files[0]);e.target.value=""};
+$("im").onclick=()=>run(async()=>{const m=await imp($("ic").value);$("ic").value="";return m});
+$("lk").onchange=()=>{S.link=$("lk").value.trim();save()};
+$("iv").onclick=()=>{S.link=$("lk").value.trim();save();show("Invitație. Celălalt o scanează cu camera telefonului.",S.link.split("#")[0]+"#inv-"+S.id)};
+$("rt").onclick=()=>run(async()=>{show("Raportul meu. Cel care adună rețeaua îl scanează.",await mk(["N",S.name,S.by]))});
+$("ex").onclick=()=>run(async()=>{$("bk").value="KUMDATA."+b64(E.encode(JSON.stringify(S)));return"Copiază codul din căsuță și păstrează-l în Notițe."});
+twice("ib","înlocuiește datele",async()=>{const v=$("bk").value.trim();if(v.indexOf("KUMDATA.")!==0)throw new Error("Nu e un cod de rezervă.");
+ let o;try{o=JSON.parse(D.decode(ub(v.slice(8))))}catch(e){throw new Error("Codul de rezervă nu poate fi citit.")}
+ if(!o||!o.jwk||!Array.isArray(o.cs))throw new Error("Cod de rezervă invalid.");S=o;await setup();$("bk").value="";return"Date restaurate."});
+twice("rs","șterg tot",async()=>{S=null;try{localStorage.removeItem(KEY)}catch(e){}await setup();return"Date șterse. Identitate nouă."});
+$("cl").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a,i=b.dataset.i;
+ if(a==="conf")run(()=>conf(i));else if(a==="ref")run(()=>refuse(i));
+ else if(a==="sh"){const c=find(i);if(c&&c.code)show("Codul contractului",c.code)}
+ else if(a==="bl")run(async()=>{const c=find(i);if(c&&c.st==="w"){c.st="b";return"Contract marcat blocat."}})};
+function hashInv(){const m=location.hash.match(/^#inv-([A-Za-z0-9_-]+)$/);if(m&&S&&!S.by&&m[1]!==S.id){S.by=m[1];render()}}
+addEventListener("hashchange",hashInv);
+(async()=>{try{S=load();await setup();hashInv();render()}catch(e){msg("Acest browser nu poate genera chei. Folosește Safari sau Chrome actualizat.",0)}})();
+</script>
+</body>
+</html>
